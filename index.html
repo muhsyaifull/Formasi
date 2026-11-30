@@ -141,7 +141,6 @@
 </main>
 
 <script>
-  // GANTI dengan URL web app Apps Script Anda (berakhiran /exec).
   const API_URL = 'https://script.google.com/macros/s/AKfycbwJAeDRHURvq9fo4jkF2B5QqECk0_nxA4tyoGeR7xjD_Pm3-QCiMcGbnvDC3gpTIxU5hg/exec';
 
   async function api(aksi, param) {
@@ -162,7 +161,6 @@
   let urut = 'kebutuhan', arah = 'turun', tampilan = 'tabel', data = [];
   const terpilih = new Map(), MAKS_BANDING = 5;
 
-  // Semua teks dimasukkan lewat textContent agar aman dari HTML sisipan.
   function el(tag, teks, kelas) {
     const e = document.createElement(tag);
     if (teks !== undefined) e.textContent = teks;
@@ -301,7 +299,6 @@
     if (!list.length) return;
     $('judul-banding').textContent = 'Perbandingan (' + list.length + ' formasi)';
     const t = el('table'), tbody = el('tbody');
-    // nilai = angka untuk menandai yang tertinggi.
     const baris = (label, isi, nilai) => {
       const tr = el('tr');
       tr.append(el('th', label));
@@ -365,7 +362,6 @@
   const BATAS = 50;
   const pilihan = { jabatan: [], lokasi: [], jenis: [], pendidikan: [] };
 
-  // Dropdown yang tetap bisa diketik bebas.
   function pasangCombo(nama) {
     const input = $(nama), list = $('l-' + nama), panah = input.nextElementSibling;
     let aktif = -1;
@@ -378,15 +374,12 @@
     };
     const pilih = v => { input.value = v; tutup(); };
 
-    // semua = true: tampilkan seluruh pilihan walau kotak sudah terisi.
     function buka(semua) {
-      // Hanya kata kunci terakhir (setelah ;) yang dicarikan saran.
       const bagian = input.value.split(';');
       const awal = bagian.slice(0, -1).map(s => s.trim()).filter(Boolean);
       const q = semua ? '' : bagian[bagian.length - 1].trim().toLowerCase().replace(/\s+/g, ' ');
       const kata = q.split(' ').filter(Boolean);
       const cocok = pilihan[nama].filter(v => kata.every(k => v.toLowerCase().includes(k)));
-      // Yang diawali teks ketikan ditampilkan lebih dulu.
       if (q) cocok.sort((a, b) => b.toLowerCase().startsWith(q) - a.toLowerCase().startsWith(q));
 
       const baris = cocok.slice(0, BATAS).map((v, i) => {
@@ -435,7 +428,6 @@
         pilih(list.children[aktif].dataset.nilai);
       } else if (e.key === 'Enter' || e.key === 'Escape') tutup();
     });
-    // Cegah input kehilangan fokus saat daftar diklik atau digulir.
     list.addEventListener('mousedown', e => e.preventDefault());
     list.addEventListener('click', e => {
       const li = e.target.closest('[role=option]');
