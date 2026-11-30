@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cari Formasi CPNS 2026</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Segoe UI",Roboto,Arial,sans-serif;background:#f3f6f9;color:#1d2b36;line-height:1.5}
+  header{background:#10618a;color:#fff;padding:24px 16px 56px}
+  .wrap{max-width:960px;margin:0 auto}
+  h1{margin:0;font-size:1.5rem}
+  header p{margin:4px 0 0;opacity:.85}
+  main{padding:0 16px 32px}
+  .card{background:#fff;border:1px solid #dde5ec;border-radius:12px;padding:16px;margin-bottom:12px}
+  form.card{margin-top:-36px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  label{display:block;font-size:.85rem;font-weight:600;margin-bottom:4px}
+  input,select{width:100%;padding:10px;border:1px solid #b9c7d3;border-radius:8px;font-size:1rem;background:#fff}
+  .aksi{grid-column:1/-1;display:flex;gap:8px;justify-content:flex-end}
+  button{padding:10px 18px;border-radius:8px;border:1px solid #10618a;background:#10618a;color:#fff;font-size:.95rem;cursor:pointer}
+  button.polos{background:#fff;color:#10618a}
+  button:disabled{opacity:.45;cursor:default}
+  :focus-visible{outline:3px solid #f2a900;outline-offset:1px}
+  #status{margin:16px 0 12px;font-weight:600}
+  .atas{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+  .instansi{color:#10618a;font-weight:700;font-size:.9rem}
+  h2{margin:2px 0 6px;font-size:1.1rem}
+  .badge{display:inline-block;background:#e6f2f8;color:#0b4d6e;border-radius:99px;padding:2px 10px;font-size:.78rem;font-weight:600}
+  .kuota{text-align:center;background:#fff4d6;border-radius:10px;padding:6px 14px;min-width:92px}
+  .kuota b{display:block;font-size:1.4rem}
+  .kuota span{font-size:.75rem}
+  dl{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+  dt{font-size:.75rem;color:#5d6f7e}
+  dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+  .penuh{grid-column:1/-1}
+  details{border-top:1px solid #e6ecf1;padding:8px 0 0;margin-top:8px}
+  summary{cursor:pointer;font-weight:600;color:#10618a}
+  details p,details ol{margin:8px 0;font-size:.92rem;overflow-wrap:anywhere}
+  nav{display:flex;justify-content:center;gap:12px;align-items:center;margin-top:16px}
+  footer{font-size:.8rem;color:#5d6f7e;text-align:center;margin-top:20px}
+  .combo{position:relative}
+  .combo input{padding-right:40px}
+  .combo .panah{position:absolute;right:1px;top:1px;bottom:1px;width:38px;padding:0;border:0;background:transparent;color:#10618a}
+  .combo ul{position:absolute;z-index:10;left:0;right:0;top:calc(100% + 4px);max-height:260px;overflow-y:auto;margin:0;padding:4px;list-style:none;background:#fff;border:1px solid #b9c7d3;border-radius:8px;box-shadow:0 8px 24px rgba(16,42,60,.18)}
+  .combo li{padding:8px 10px;border-radius:6px;cursor:pointer;font-size:.92rem;overflow-wrap:anywhere}
+  .combo li:hover,.combo li.aktif{background:#e6f2f8}
+  .combo li.catatan{cursor:default;background:none;color:#5d6f7e;font-size:.8rem}
+  .combo mark{background:none;color:#10618a;font-weight:700}
+  main.lebar{max-width:1500px}
+  main.lebar>form,main.lebar>footer{max-width:960px;margin-left:auto;margin-right:auto}
+  .alat{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+  .alat select{width:auto;padding:8px}
+  .alat button{padding:8px 14px}
+  .alat .kanan{margin-left:auto}
+  button.pilih{background:#10618a;color:#fff}
+  .gulir{overflow:auto;max-height:70vh;background:#fff;border:1px solid #b9c7d3;border-radius:8px}
+  table{border-collapse:separate;border-spacing:0;width:100%;font-size:.85rem}
+  th,td{border-right:1px solid #dde5ec;border-bottom:1px solid #dde5ec;padding:7px 9px;text-align:left;vertical-align:top}
+  thead th{position:sticky;top:0;background:#10618a;color:#fff;white-space:nowrap;z-index:2}
+  th button{background:none;border:0;color:inherit;padding:0;font:inherit;font-weight:700}
+  td.num{text-align:right;white-space:nowrap}
+  td.teks{min-width:190px}
+  td.syarat{min-width:150px}
+  td.syarat details{border:0;margin:0;padding:0}
+  td.syarat summary{white-space:nowrap}
+  td.syarat details[open]{width:360px}
+  td.syarat ol{margin:6px 0 0;padding-left:18px;font-size:.82rem;max-height:240px;overflow:auto}
+  tbody tr:nth-child(even){background:#f6f9fb}
+  tbody tr.terpilih{background:#fff4d6}
+  td input{width:18px;height:18px}
+  #banding{margin-top:20px}
+  #banding td,#banding tbody th{min-width:220px;max-width:340px;overflow-wrap:anywhere;background:#fff}
+  #banding tbody th{position:sticky;left:0;min-width:120px;background:#eef3f7;z-index:1}
+  #banding td.unggul{background:#e3f4e4;font-weight:700}
+  #banding ol{margin:0;padding-left:18px;max-height:200px;overflow:auto}
+  #banding .isi{max-height:160px;overflow:auto}
+  [hidden]{display:none!important}
+  @media(max-width:600px){form.card,dl{grid-template-columns:1fr}.aksi button{flex:1}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>Cari Formasi CPNS 2026</h1>
+  <p id="info">Memuat pilihan filter…</p>
+</div></header>
+
+<main class="wrap">
+  <form class="card" id="form">
+    <div><label for="jabatan">Nama jabatan</label>
+      <div class="combo">
+        <input id="jabatan" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="l-jabatan" placeholder="Ketik atau pilih jabatan" autocomplete="off">
+        <button type="button" class="panah" tabindex="-1" aria-label="Buka pilihan nama jabatan">▾</button>
+        <ul id="l-jabatan" role="listbox" hidden></ul>
+      </div></div>
+    <div><label for="lokasi">Lokasi formasi</label>
+      <div class="combo">
+        <input id="lokasi" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="l-lokasi" placeholder="Ketik atau pilih lokasi" autocomplete="off">
+        <button type="button" class="panah" tabindex="-1" aria-label="Buka pilihan lokasi formasi">▾</button>
+        <ul id="l-lokasi" role="listbox" hidden></ul>
+      </div></div>
+    <div><label for="jenis">Jenis formasi</label>
+      <div class="combo">
+        <input id="jenis" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="l-jenis" placeholder="Semua jenis" autocomplete="off">
+        <button type="button" class="panah" tabindex="-1" aria-label="Buka pilihan jenis formasi">▾</button>
+        <ul id="l-jenis" role="listbox" hidden></ul>
+      </div></div>
+    <div><label for="pendidikan">Nama pendidikan</label>
+      <div class="combo">
+        <input id="pendidikan" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="l-pendidikan" placeholder="Ketik atau pilih pendidikan" autocomplete="off">
+        <button type="button" class="panah" tabindex="-1" aria-label="Buka pilihan nama pendidikan">▾</button>
+        <ul id="l-pendidikan" role="listbox" hidden></ul>
+      </div></div>
+    <div class="aksi">
+      <button type="reset" class="polos">Reset</button>
+      <button type="submit" id="cari">Cari formasi</button>
+    </div>
+  </form>
+
+  <div id="status" role="status">Isi filter lalu klik "Cari formasi".</div>
+  <div class="alat" id="alat" hidden>
+    <button type="button" class="polos pilih" id="v-tabel">Tabel</button>
+    <button type="button" class="polos" id="v-kartu">Kartu</button>
+    <label for="per">Baris per halaman</label>
+    <select id="per"><option>10</option><option selected>25</option><option>50</option><option>100</option></select>
+    <button type="button" class="polos kanan" id="unduh">Unduh Excel (CSV)</button>
+  </div>
+  <div id="hasil"></div>
+  <nav id="nav" hidden>
+    <button type="button" class="polos" id="prev">‹ Sebelumnya</button>
+    <span id="hal"></span>
+    <button type="button" class="polos" id="next">Berikutnya ›</button>
+  </nav>
+  <section id="banding" hidden>
+    <div class="alat">
+      <h2 id="judul-banding">Perbandingan</h2>
+      <button type="button" class="polos kanan" id="kosongkan">Kosongkan pilihan</button>
+    </div>
+    <div class="gulir" id="isi-banding"></div>
+  </section>
+  <footer>Bukan situs resmi. Cocokkan kembali dengan sscasn.bkn.go.id sebelum melamar.</footer>
+</main>
+
+<script>
+  // GANTI dengan URL web app Apps Script Anda (berakhiran /exec).
+  const API_URL = 'https://script.google.com/macros/s/AKfycbwJAeDRHURvq9fo4jkF2B5QqECk0_nxA4tyoGeR7xjD_Pm3-QCiMcGbnvDC3gpTIxU5hg/exec';
+
+  async function api(aksi, param) {
+    if (!API_URL.startsWith('https://')) throw new Error('API_URL di index.html belum diisi.');
+    let json;
+    try {
+      const res = await fetch(API_URL + '?' + new URLSearchParams(Object.assign({}, param, { aksi: aksi })));
+      json = await res.json();
+    } catch (e) {
+      throw new Error('API tidak bisa dihubungi. Cek URL /exec dan akses deployment (harus "Anyone").');
+    }
+    if (!json.ok) throw new Error(json.pesan);
+    return json.data;
+  }
+
+  const $ = id => document.getElementById(id);
+  let filter = {}, halaman = 1;
+  let urut = 'kebutuhan', arah = 'turun', tampilan = 'tabel', data = [];
+  const terpilih = new Map(), MAKS_BANDING = 5;
+
+  // Semua teks dimasukkan lewat textContent agar aman dari HTML sisipan.
+  function el(tag, teks, kelas) {
+    const e = document.createElement(tag);
+    if (teks !== undefined) e.textContent = teks;
+    if (kelas) e.className = kelas;
+    return e;
+  }
+  const angka = n => Number(n).toLocaleString('id-ID');
+
+  function rentang(a, b, format, satuan) {
+    const ada = v => v !== '' && v !== null && Number(v) > 0;
+    if (ada(a) && ada(b)) return format(a) + ' – ' + format(b) + satuan;
+    if (ada(a)) return 'Mulai ' + format(a) + satuan;
+    if (ada(b)) return 'Hingga ' + format(b) + satuan;
+    return 'Tidak dicantumkan';
+  }
+
+  function kartu(d) {
+    const k = el('article', undefined, 'card');
+    const atas = el('div', undefined, 'atas');
+    const judul = el('div');
+    judul.append(el('div', d.instansi, 'instansi'), el('h2', d.jabatan), el('span', d.jenis, 'badge'));
+    const kuota = el('div', undefined, 'kuota');
+    kuota.append(el('b', angka(d.kebutuhan)), el('span', 'kebutuhan'));
+    atas.append(judul, kuota);
+
+    const dl = el('dl');
+    const isi = (label, nilai, kelas) => {
+      const box = el('div', undefined, kelas);
+      box.append(el('dt', label), el('dd', nilai || '-'));
+      dl.append(box);
+    };
+    isi('Rentang usia', rentang(d.usiaMin, d.usiaMax, String, ' tahun'));
+    isi('Estimasi gaji per bulan', rentang(d.gajiMin, d.gajiMax, v => 'Rp ' + angka(v), ''));
+    isi('Lokasi penempatan', d.lokasi, 'penuh');
+    isi('Kualifikasi pendidikan', d.pendidikan.split('|').map(s => s.trim()).join(', '), 'penuh');
+
+    const des = el('details');
+    des.append(el('summary', 'Deskripsi pekerjaan'), el('p', d.deskripsi || 'Tidak ada deskripsi.'));
+    const syr = el('details');
+    syr.append(el('summary', 'Persyaratan administrasi (' + d.syarat.length + ')'));
+    if (d.syarat.length) {
+      const ol = el('ol');
+      d.syarat.forEach(s => ol.append(el('li', s)));
+      syr.append(ol);
+    } else syr.append(el('p', 'Tidak dicantumkan.'));
+
+    k.append(atas, dl, des, syr);
+    return k;
+  }
+
+  const rupiah = v => 'Rp ' + angka(v);
+  const uang = v => Number(v) > 0 ? rupiah(v) : '-';
+  const daftarDidik = d => d.pendidikan.split('|').map(s => s.trim()).join(', ');
+  const usia = d => rentang(d.usiaMin, d.usiaMax, String, ' tahun');
+
+  // [judul, kunci urut, isi, kelas]
+  const KOLOM = [
+    ['Kementerian / Instansi', 'instansi', d => d.instansi, 'teks'],
+    ['Jabatan', 'jabatan', d => d.jabatan, 'teks'],
+    ['Jenis formasi', 'jenis', d => d.jenis],
+    ['Kebutuhan', 'kebutuhan', d => angka(d.kebutuhan), 'num'],
+    ['Usia', 'usia', usia, 'num'],
+    ['Gaji min', 'gajiMin', d => uang(d.gajiMin), 'num'],
+    ['Gaji maks', 'gajiMax', d => uang(d.gajiMax), 'num'],
+    ['Lokasi penempatan', 'lokasi', d => d.lokasi, 'teks'],
+    ['Pendidikan', 'pendidikan', d => { const t = daftarDidik(d); return t.length > 120 ? t.slice(0, 120) + '…' : t; }, 'teks']
+  ];
+
+  function lipatSyarat(d) {
+    if (!d.syarat.length) return '-';
+    const det = el('details'), ol = el('ol');
+    d.syarat.forEach(s => ol.append(el('li', s)));
+    det.append(el('summary', 'Lihat (' + d.syarat.length + ')'), ol);
+    return det;
+  }
+
+  function tabel() {
+    const t = el('table'), kepala = el('tr');
+    kepala.append(el('th', 'Banding'));
+    KOLOM.forEach(([judul, kunci]) => {
+      const th = el('th'), b = el('button', judul + (urut === kunci ? (arah === 'naik' ? ' ▲' : ' ▼') : ' ↕'));
+      b.type = 'button';
+      if (urut === kunci) th.setAttribute('aria-sort', arah === 'naik' ? 'ascending' : 'descending');
+      b.onclick = () => {
+        arah = urut === kunci && arah === 'naik' ? 'turun' : 'naik';
+        urut = kunci;
+        halaman = 1;
+        muat();
+      };
+      th.append(b);
+      kepala.append(th);
+    });
+    kepala.append(el('th', 'Persyaratan administrasi'));
+    const thead = el('thead'), tbody = el('tbody');
+    thead.append(kepala);
+    data.forEach(d => {
+      const tr = el('tr', undefined, terpilih.has(d.id) ? 'terpilih' : '');
+      const cek = el('input'), td = el('td');
+      cek.type = 'checkbox';
+      cek.checked = terpilih.has(d.id);
+      cek.setAttribute('aria-label', 'Bandingkan ' + d.jabatan + ', ' + d.lokasi);
+      cek.onchange = () => {
+        if (cek.checked && terpilih.size >= MAKS_BANDING) {
+          cek.checked = false;
+          alert('Maksimal ' + MAKS_BANDING + ' formasi untuk dibandingkan.');
+          return;
+        }
+        cek.checked ? terpilih.set(d.id, d) : terpilih.delete(d.id);
+        tr.className = cek.checked ? 'terpilih' : '';
+        gambarBanding();
+      };
+      td.append(cek);
+      tr.append(td);
+      KOLOM.forEach(k => tr.append(el('td', k[2](d), k[3])));
+      const sel = el('td', undefined, 'syarat');
+      sel.append(lipatSyarat(d));
+      tr.append(sel);
+      tbody.append(tr);
+    });
+    t.append(thead, tbody);
+    const bungkus = el('div', undefined, 'gulir');
+    bungkus.append(t);
+    return bungkus;
+  }
+
+  function gambar() {
+    $('hasil').replaceChildren(...(!data.length ? [] : tampilan === 'tabel' ? [tabel()] : data.map(kartu)));
+    document.querySelector('main').classList.toggle('lebar', tampilan === 'tabel');
+    $('v-tabel').classList.toggle('pilih', tampilan === 'tabel');
+    $('v-kartu').classList.toggle('pilih', tampilan === 'kartu');
+  }
+
+  function gambarBanding() {
+    const list = [...terpilih.values()];
+    $('banding').hidden = !list.length;
+    if (!list.length) return;
+    $('judul-banding').textContent = 'Perbandingan (' + list.length + ' formasi)';
+    const t = el('table'), tbody = el('tbody');
+    // nilai = angka untuk menandai yang tertinggi.
+    const baris = (label, isi, nilai) => {
+      const tr = el('tr');
+      tr.append(el('th', label));
+      const n = nilai ? list.map(d => Number(nilai(d)) || 0) : [];
+      const top = Math.max(0, ...n);
+      list.forEach((d, i) => {
+        const td = el('td'), v = isi(d);
+        v instanceof Node ? td.append(v) : td.textContent = v || '-';
+        if (list.length > 1 && top > 0 && n[i] === top && n.some(x => x !== top)) td.className = 'unggul';
+        tr.append(td);
+      });
+      tbody.append(tr);
+    };
+    baris('Instansi', d => d.instansi);
+    baris('Jabatan', d => d.jabatan);
+    baris('Jenis formasi', d => d.jenis);
+    baris('Kebutuhan', d => angka(d.kebutuhan), d => d.kebutuhan);
+    baris('Rentang usia', usia);
+    baris('Gaji minimum', d => uang(d.gajiMin), d => d.gajiMin);
+    baris('Gaji maksimum', d => uang(d.gajiMax), d => d.gajiMax);
+    baris('Lokasi penempatan', d => d.lokasi);
+    baris('Pendidikan', d => el('div', daftarDidik(d), 'isi'));
+    baris('Deskripsi pekerjaan', d => el('div', d.deskripsi || '-', 'isi'));
+    baris('Persyaratan', d => {
+      if (!d.syarat.length) return '-';
+      const ol = el('ol');
+      d.syarat.forEach(s => ol.append(el('li', s)));
+      return ol;
+    });
+    baris('', d => {
+      const b = el('button', 'Hapus', 'polos');
+      b.type = 'button';
+      b.onclick = () => { terpilih.delete(d.id); gambar(); gambarBanding(); };
+      return b;
+    });
+    t.append(tbody);
+    $('isi-banding').replaceChildren(t);
+  }
+
+  const parameter = () => Object.assign({ halaman: halaman, urut: urut, arah: arah, per: Number($('per').value) }, filter);
+
+  $('v-tabel').onclick = () => { tampilan = 'tabel'; gambar(); };
+  $('v-kartu').onclick = () => { tampilan = 'kartu'; gambar(); };
+  $('per').onchange = () => { halaman = 1; muat(); };
+  $('kosongkan').onclick = () => { terpilih.clear(); gambar(); gambarBanding(); };
+  $('unduh').onclick = () => {
+    $('unduh').disabled = true;
+    $('unduh').textContent = 'Menyiapkan…';
+    const selesai = () => { $('unduh').disabled = false; $('unduh').textContent = 'Unduh Excel (CSV)'; };
+    api('csv', parameter()).then(csv => {
+      selesai();
+      const a = el('a');
+      a.href = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' }));
+      a.download = 'formasi-cpns-2026.csv';
+      document.body.append(a);
+      a.click();
+      a.remove();
+    }).catch(e => { selesai(); alert('Gagal mengunduh: ' + e.message); });
+  };
+
+  const BATAS = 50;
+  const pilihan = { jabatan: [], lokasi: [], jenis: [], pendidikan: [] };
+
+  // Dropdown yang tetap bisa diketik bebas.
+  function pasangCombo(nama) {
+    const input = $(nama), list = $('l-' + nama), panah = input.nextElementSibling;
+    let aktif = -1;
+
+    const tutup = () => {
+      list.hidden = true;
+      aktif = -1;
+      input.setAttribute('aria-expanded', 'false');
+      input.removeAttribute('aria-activedescendant');
+    };
+    const pilih = v => { input.value = v; tutup(); };
+
+    // semua = true: tampilkan seluruh pilihan walau kotak sudah terisi.
+    function buka(semua) {
+      // Hanya kata kunci terakhir (setelah ;) yang dicarikan saran.
+      const bagian = input.value.split(';');
+      const awal = bagian.slice(0, -1).map(s => s.trim()).filter(Boolean);
+      const q = semua ? '' : bagian[bagian.length - 1].trim().toLowerCase().replace(/\s+/g, ' ');
+      const kata = q.split(' ').filter(Boolean);
+      const cocok = pilihan[nama].filter(v => kata.every(k => v.toLowerCase().includes(k)));
+      // Yang diawali teks ketikan ditampilkan lebih dulu.
+      if (q) cocok.sort((a, b) => b.toLowerCase().startsWith(q) - a.toLowerCase().startsWith(q));
+
+      const baris = cocok.slice(0, BATAS).map((v, i) => {
+        const li = el('li');
+        li.id = nama + '-opsi-' + i;
+        li.setAttribute('role', 'option');
+        li.dataset.nilai = semua ? v : awal.concat(v).join('; ');
+        const pos = q ? v.toLowerCase().indexOf(q) : -1;
+        if (pos < 0) li.textContent = v;
+        else li.append(v.slice(0, pos), el('mark', v.slice(pos, pos + q.length)), v.slice(pos + q.length));
+        return li;
+      });
+      if (!cocok.length) baris.push(el('li', 'Tidak ada saran. Teks Anda tetap bisa dicari.', 'catatan'));
+      if (cocok.length > BATAS) baris.push(el('li', 'Ketik untuk menyaring ' + angka(cocok.length) + ' pilihan', 'catatan'));
+      list.replaceChildren(...baris);
+      list.scrollTop = 0;
+      list.hidden = false;
+      aktif = -1;
+      input.setAttribute('aria-expanded', 'true');
+      input.removeAttribute('aria-activedescendant');
+    }
+
+    function geser(arah) {
+      const opsi = list.querySelectorAll('[role=option]');
+      if (!opsi.length) return;
+      aktif = aktif < 0 && arah < 0 ? opsi.length - 1 : (aktif + arah + opsi.length) % opsi.length;
+      opsi.forEach((o, i) => {
+        o.classList.toggle('aktif', i === aktif);
+        o.setAttribute('aria-selected', i === aktif);
+      });
+      opsi[aktif].scrollIntoView({ block: 'nearest' });
+      input.setAttribute('aria-activedescendant', opsi[aktif].id);
+    }
+
+    input.addEventListener('input', () => buka(false));
+    input.addEventListener('focus', () => buka(!input.value));
+    input.addEventListener('click', () => { if (list.hidden) buka(true); });
+    input.addEventListener('blur', tutup);
+    input.addEventListener('keydown', e => {
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        if (list.hidden) buka(true);
+        geser(e.key === 'ArrowDown' ? 1 : -1);
+      } else if (e.key === 'Enter' && !list.hidden && aktif >= 0) {
+        e.preventDefault();
+        pilih(list.children[aktif].dataset.nilai);
+      } else if (e.key === 'Enter' || e.key === 'Escape') tutup();
+    });
+    // Cegah input kehilangan fokus saat daftar diklik atau digulir.
+    list.addEventListener('mousedown', e => e.preventDefault());
+    list.addEventListener('click', e => {
+      const li = e.target.closest('[role=option]');
+      if (li) pilih(li.dataset.nilai);
+    });
+    panah.addEventListener('mousedown', e => e.preventDefault());
+    panah.addEventListener('click', () => {
+      if (!list.hidden) return tutup();
+      input.focus();
+      buka(true);
+    });
+  }
+  Object.keys(pilihan).forEach(pasangCombo);
+
+  function sibuk(ya) {
+    $('cari').disabled = ya;
+    $('prev').disabled = $('next').disabled = ya;
+  }
+
+  function gagal(e) {
+    sibuk(false);
+    $('status').textContent = 'Gagal memuat: ' + e.message;
+  }
+
+  function muat() {
+    sibuk(true);
+    $('status').textContent = 'Mencari…';
+    api('cari', parameter()).then(tampil).catch(gagal);
+  }
+
+  function tampil(r) {
+    sibuk(false);
+    halaman = r.halaman;
+    $('status').textContent = r.total
+      ? angka(r.total) + ' formasi ditemukan, total ' + angka(r.kebutuhan) + ' kebutuhan'
+      : 'Tidak ada formasi yang cocok. Coba kata kunci yang lebih pendek.';
+    data = r.items;
+    $('alat').hidden = !r.total;
+    gambar();
+    $('nav').hidden = r.halamanMax < 2;
+    $('hal').textContent = 'Halaman ' + r.halaman + ' / ' + r.halamanMax;
+    $('prev').disabled = r.halaman <= 1;
+    $('next').disabled = r.halaman >= r.halamanMax;
+  }
+
+  $('form').addEventListener('submit', e => {
+    e.preventDefault();
+    ['jabatan', 'lokasi', 'jenis', 'pendidikan'].forEach(n => filter[n] = $(n).value.trim());
+    halaman = 1;
+    muat();
+  });
+  $('form').addEventListener('reset', () => {
+    data = [];
+    $('alat').hidden = true;
+    $('hasil').replaceChildren();
+    $('nav').hidden = true;
+    $('status').textContent = 'Isi filter lalu klik "Cari formasi".';
+  });
+  $('prev').onclick = () => { halaman--; muat(); };
+  $('next').onclick = () => { halaman++; muat(); };
+
+  api('pilihan').then(p => {
+    Object.keys(pilihan).forEach(n => pilihan[n] = p[n]);
+    $('info').textContent = p.total
+      ? angka(p.total) + ' baris formasi siap dicari'
+      : 'Data belum ada. Jalankan "Ambil data sekarang" di Google Sheet.';
+  }).catch(e => {
+    $('info').textContent = 'Data belum bisa dimuat.';
+    gagal(e);
+  });
+</script>
+</body>
+</html>
