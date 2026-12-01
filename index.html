@@ -141,19 +141,86 @@
 </main>
 
 <script>
-  const API_URL = 'https://script.google.com/macros/s/AKfycbwJAeDRHURvq9fo4jkF2B5QqECk0_nxA4tyoGeR7xjD_Pm3-QCiMcGbnvDC3gpTIxU5hg/exec';
+  // Data dibaca dari file di repositori yang sama (buat dengan konversi.html).
+  const FILE_DATA = 'data.json.gz';
+  let muatan;
 
-  async function api(aksi, param) {
-    if (!API_URL.startsWith('https://')) throw new Error('API_URL di index.html belum diisi.');
-    let json;
-    try {
-      const res = await fetch(API_URL + '?' + new URLSearchParams(Object.assign({}, param, { aksi: aksi })));
-      json = await res.json();
-    } catch (e) {
-      throw new Error('API tidak bisa dihubungi. Cek URL /exec dan akses deployment (harus "Anyone").');
+  function muatData() {
+    if (!muatan) muatan = (async () => {
+      const res = await fetch(FILE_DATA, { cache: 'no-cache' });
+      if (!res.ok) throw new Error(FILE_DATA + ' belum ada di repositori (HTTP ' + res.status + ').');
+      const buf = await res.arrayBuffer();
+      const b = new Uint8Array(buf, 0, 2);
+      // Sebagian server sudah membuka gzip sendiri, jadi cek tanda filenya.
+      const aliran = new Blob([buf]).stream();
+      const d = await new Response(b[0] === 0x1f && b[1] === 0x8b
+        ? aliran.pipeThrough(new DecompressionStream('gzip')) : aliran).json();
+      const t = d.teks;
+      d.items = d.rows.map(r => ({
+        instansi: r[0], jabatan: r[1], pendidikan: t[r[2]], lokasi: r[3], jenis: r[4], kebutuhan: r[5],
+        usiaMin: r[6], usiaMax: r[7], gajiMin: r[8], gajiMax: r[9], deskripsi: t[r[10]],
+        syarat: r[11].map(i => t[i]), id: r[12]
+      }));
+      return d;
+    })().catch(e => { muatan = null; throw e; });
+    return muatan;
+  }
+
+  const rapi = v => String(v || '').toUpperCase().replace(/\s+/g, ' ').trim();
+  function mengandung(nilai, filterTeks) {
+    const kunci = String(filterTeks || '').split(';').map(rapi).filter(Boolean);
+    if (!kunci.length) return true;
+    const teks = rapi(nilai);
+    return kunci.some(k => teks.includes(k));
+  }
+
+  function saringData(items, f) {
+    const hasil = items.filter(d => mengandung(d.jenis, f.jenis) && mengandung(d.jabatan, f.jabatan) &&
+      mengandung(d.lokasi, f.lokasi) && mengandung(d.pendidikan, f.pendidikan));
+    const k = f.urut === 'usia' ? 'usiaMax' : f.urut || 'kebutuhan';
+    const arahUrut = f.arah === 'naik' ? 1 : -1;
+    return hasil.sort((a, b) => {
+      const x = a[k], y = b[k];
+      if (x === '' || y === '') return (x === '') - (y === '');
+      return arahUrut * (typeof x === 'number' ? x - y : String(x).localeCompare(String(y)));
+    });
+  }
+
+  function buatCsv(list) {
+    const sel = v => {
+      let t = String(v);
+      if (/^[=+\-@]/.test(t)) t = "'" + t;
+      return '"' + t.slice(0, 32000).replace(/"/g, '""') + '"';
+    };
+    const judul = ['Instansi', 'Jabatan', 'Jenis Formasi', 'Jumlah', 'Usia Min', 'Usia Max', 'Gaji Min',
+      'Gaji Max', 'Lokasi Formasi', 'Pendidikan', 'Uraian Tugas', 'Persyaratan Administrasi'];
+    return [judul].concat(list.map(d => [d.instansi, d.jabatan, d.jenis, d.kebutuhan, d.usiaMin, d.usiaMax,
+      d.gajiMin, d.gajiMax, d.lokasi, d.pendidikan, d.deskripsi,
+      d.syarat.map((t, i) => (i + 1) + '. ' + t).join('\n')]))
+      .map(r => r.map(sel).join(';')).join('\r\n');
+  }
+
+  async function api(aksi, p) {
+    const d = await muatData();
+    if (aksi === 'pilihan') {
+      const urutkan = list => [...new Set(list)].filter(Boolean).sort();
+      return {
+        jabatan: urutkan(d.items.map(x => x.jabatan)),
+        lokasi: urutkan(d.items.map(x => x.lokasi)),
+        jenis: urutkan(d.items.map(x => x.jenis)),
+        pendidikan: urutkan(d.items.flatMap(x => x.pendidikan.split('|').map(s => s.trim()))),
+        total: d.items.length,
+        diambil: d.diambil
+      };
     }
-    if (!json.ok) throw new Error(json.pesan);
-    return json.data;
+    const cocok = saringData(d.items, p);
+    if (aksi === 'csv') return buatCsv(cocok);
+    const halamanMax = Math.max(1, Math.ceil(cocok.length / p.per));
+    const hal = Math.min(Math.max(1, p.halaman), halamanMax);
+    return {
+      items: cocok.slice((hal - 1) * p.per, hal * p.per), total: cocok.length,
+      kebutuhan: cocok.reduce((n, x) => n + x.kebutuhan, 0), halaman: hal, halamanMax: halamanMax
+    };
   }
 
   const $ = id => document.getElementById(id);
@@ -161,6 +228,7 @@
   let urut = 'kebutuhan', arah = 'turun', tampilan = 'tabel', data = [];
   const terpilih = new Map(), MAKS_BANDING = 5;
 
+  // Semua teks dimasukkan lewat textContent agar aman dari HTML sisipan.
   function el(tag, teks, kelas) {
     const e = document.createElement(tag);
     if (teks !== undefined) e.textContent = teks;
@@ -299,6 +367,7 @@
     if (!list.length) return;
     $('judul-banding').textContent = 'Perbandingan (' + list.length + ' formasi)';
     const t = el('table'), tbody = el('tbody');
+    // nilai = angka untuk menandai yang tertinggi.
     const baris = (label, isi, nilai) => {
       const tr = el('tr');
       tr.append(el('th', label));
@@ -362,6 +431,7 @@
   const BATAS = 50;
   const pilihan = { jabatan: [], lokasi: [], jenis: [], pendidikan: [] };
 
+  // Dropdown yang tetap bisa diketik bebas.
   function pasangCombo(nama) {
     const input = $(nama), list = $('l-' + nama), panah = input.nextElementSibling;
     let aktif = -1;
@@ -374,12 +444,15 @@
     };
     const pilih = v => { input.value = v; tutup(); };
 
+    // semua = true: tampilkan seluruh pilihan walau kotak sudah terisi.
     function buka(semua) {
+      // Hanya kata kunci terakhir (setelah ;) yang dicarikan saran.
       const bagian = input.value.split(';');
       const awal = bagian.slice(0, -1).map(s => s.trim()).filter(Boolean);
       const q = semua ? '' : bagian[bagian.length - 1].trim().toLowerCase().replace(/\s+/g, ' ');
       const kata = q.split(' ').filter(Boolean);
       const cocok = pilihan[nama].filter(v => kata.every(k => v.toLowerCase().includes(k)));
+      // Yang diawali teks ketikan ditampilkan lebih dulu.
       if (q) cocok.sort((a, b) => b.toLowerCase().startsWith(q) - a.toLowerCase().startsWith(q));
 
       const baris = cocok.slice(0, BATAS).map((v, i) => {
@@ -428,6 +501,7 @@
         pilih(list.children[aktif].dataset.nilai);
       } else if (e.key === 'Enter' || e.key === 'Escape') tutup();
     });
+    // Cegah input kehilangan fokus saat daftar diklik atau digulir.
     list.addEventListener('mousedown', e => e.preventDefault());
     list.addEventListener('click', e => {
       const li = e.target.closest('[role=option]');
@@ -492,8 +566,8 @@
   api('pilihan').then(p => {
     Object.keys(pilihan).forEach(n => pilihan[n] = p[n]);
     $('info').textContent = p.total
-      ? angka(p.total) + ' baris formasi siap dicari'
-      : 'Data belum ada. Jalankan "Ambil data sekarang" di Google Sheet.';
+      ? angka(p.total) + ' baris formasi siap dicari · data diambil ' + p.diambil
+      : 'Data kosong. Buat ulang data.json.gz.';
   }).catch(e => {
     $('info').textContent = 'Data belum bisa dimuat.';
     gagal(e);
